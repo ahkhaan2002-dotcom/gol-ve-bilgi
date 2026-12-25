@@ -206,14 +206,14 @@ export function StudioPage() {
     setLoading(true);
     try {
       const [st, cats, qz, qb, camp, med, eds, logs, cfg] = await Promise.all([
-        fetchStudioDashboardStats(),
-        fetchStudioCategories(),
-        fetchStudioQuizzes('all'),
-        fetchStudioQuestions(),
-        fetchStudioCampaigns(),
-        fetchMediaLibrary(),
-        isOwner ? fetchEditorsList() : Promise.resolve([]),
-        isOwner ? fetchAuditLogs() : Promise.resolve([]),
+        fetchStudioDashboardStats().catch(() => null),
+        fetchStudioCategories().catch(() => []),
+        fetchStudioQuizzes('all').catch(() => []),
+        fetchStudioQuestions().catch(() => []),
+        fetchStudioCampaigns().catch(() => []),
+        fetchMediaLibrary().catch(() => []),
+        isOwner ? fetchEditorsList().catch(() => []) : Promise.resolve([]),
+        isOwner ? fetchAuditLogs().catch(() => []) : Promise.resolve([]),
         fetchStudioSettings().catch(() => null),
       ]);
       setStats(st);
@@ -225,7 +225,7 @@ export function StudioPage() {
       setMediaItems(med);
       setEditors(eds);
       setAuditLogs(logs);
-      setSettings(cfg);
+      setSettings(cfg ? { ...DEFAULT_STUDIO_SETTINGS, ...cfg } : DEFAULT_STUDIO_SETTINGS);
     } catch (err) {
       notify('err', (err as Error).message || 'خطا در دریافت اطلاعات از سرور');
     } finally {
