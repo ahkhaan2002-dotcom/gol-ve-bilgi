@@ -60,6 +60,15 @@ import { DEFAULT_VISUAL_CONFIG, VisualQuestionDesigner } from '@/features/studio
 import { getSiteLogoUrl, resetSiteLogo, uploadSiteLogo } from '@/services/brandLogoService';
 import type { AppRole, ContentStatus, DifficultyLevel } from '@/types/database';
 
+const DEFAULT_STUDIO_SETTINGS = {
+  id: 1,
+  allow_reviewer_publish: false,
+  map_display_mode: 'adventure',
+  default_question_time_sec: 20,
+  default_question_points: 100,
+  max_upload_mb: 10,
+};
+
 function makeEmptyQuestion(type: StudioQuestionType = 'text'): QuizQuestionDraft {
   const meta = QUESTION_TYPES_18.find((t) => t.id === type) ?? QUESTION_TYPES_18[0];
   return {
@@ -145,7 +154,7 @@ export function StudioPage() {
   const [mediaItems, setMediaItems] = useState<any[]>([]);
   const [editors, setEditors] = useState<any[]>([]);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
-  const [settings, setSettings] = useState<any | null>(null);
+  const [settings, setSettings] = useState<any>(DEFAULT_STUDIO_SETTINGS);
 
   // Quiz Management Filters
   const [searchTerm, setSearchTerm] = useState('');
