@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Copy, Monitor, Smartphone, Sparkles } from 'lucide-react';
 import { BilingualLabel } from './BilingualLabel';
+import { CanvasQuestionEditor, CanvasStageRenderer, type CanvasElement } from './CanvasQuestionEditor';
 
 export type QuestionLayoutTemplate = 'classic' | 'split_horizontal' | 'card_overlay' | 'comparison_2img';
 export type ImagePositionMode = 'top' | 'left' | 'right' | 'background';
@@ -24,6 +25,9 @@ export interface QuestionVisualConfig {
   wrongMessageTr: string;
   multipleCorrectIndices: number[];
   multiSteps: Array<{ promptTr: string; answerTr: string }>;
+  canvasEnabled?: boolean;
+  canvasBackground?: string;
+  canvasElements?: CanvasElement[];
 }
 
 export const DEFAULT_VISUAL_CONFIG: QuestionVisualConfig = {
@@ -40,6 +44,9 @@ export const DEFAULT_VISUAL_CONFIG: QuestionVisualConfig = {
   wrongMessageTr: 'Yanlış cevap, tekrar odaklan!',
   multipleCorrectIndices: [],
   multiSteps: [],
+  canvasEnabled: false,
+  canvasBackground: 'navy_stadium',
+  canvasElements: [],
 };
 
 const THEME_CLASSES: Record<ThemePreset, string> = {
@@ -290,6 +297,39 @@ export function VisualQuestionDesigner({
       </div>
 
       {/* Live Turkish Player Preview (Mobile / Desktop-TV Switch) */}
+
+      {/* Canva-style Freeform Drag & Drop Mode Toggle */}
+      <div className="rounded-xl border border-neon/30 bg-neon/5 p-3 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-black text-neon">🎨 طراحی آزاد شبیه Canva (Drag & Drop)</p>
+            <p className="text-[11px] text-slate-300">
+              متن، عکس، لوگو، برچسب و استیکر اضافه کنید و با موس آزادانه روی بوم بچینید.
+            </p>
+          </div>
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-neon/40 bg-pitch-950 px-3 py-1.5 text-xs font-bold text-white">
+            <input
+              type="checkbox"
+              checked={Boolean(config.canvasEnabled)}
+              onChange={(e) => onChangeConfig({ ...config, canvasEnabled: e.target.checked })}
+            />
+            فعال‌سازی بوم طراحی آزاد
+          </label>
+        </div>
+
+        {config.canvasEnabled && (
+          <CanvasQuestionEditor
+            elements={config.canvasElements ?? []}
+            background={config.canvasBackground || 'navy_stadium'}
+            backgroundImageUrl={config.backgroundUrl || ''}
+            onChangeElements={(nextEls) => onChangeConfig({ ...config, canvasElements: nextEls })}
+            onChangeBackground={(bgId, bgImg) =>
+              onChangeConfig({ ...config, canvasBackground: bgId, backgroundUrl: bgImg })
+            }
+          />
+        )}
+      </div>
+
       <div className="rounded-xl border border-white/10 bg-pitch-900 p-3">
         <div className="mb-3 flex items-center justify-between">
           <BilingualLabel
@@ -330,7 +370,15 @@ export function VisualQuestionDesigner({
               : undefined
           }
         >
-          {imageUrl && (
+          {config.canvasEnabled && (config.canvasElements?.length ?? 0) > 0 ? (
+            <div className="mb-3">
+              <CanvasStageRenderer
+                elements={config.canvasElements ?? []}
+                background={config.canvasBackground || 'navy_stadium'}
+                backgroundImageUrl={config.backgroundUrl || ''}
+              />
+            </div>
+          ) : imageUrl && (
             <div className={`mb-3 overflow-hidden rounded-xl border border-white/15 bg-black/30 ${aspectCls}`}>
               <img src={imageUrl} alt="Soru Görseli" className="h-full w-full object-contain" />
             </div>

@@ -1,13 +1,34 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { Globe, Heart, Menu, ShieldCheck, Trophy, X } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nContext';
 import { useAuth } from '@/features/auth/AuthContext';
+import { getSiteLogoUrl, onSiteLogoUpdated } from '@/services/brandLogoService';
 
 export function MainLayout() {
   const { locale, setLocale, t } = useI18n();
   const { user, profile, isStaff, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [logoUrl, setLogoUrl] = useState<string | null>(() => getSiteLogoUrl());
+  const [logoFailed, setLogoFailed] = useState(false);
+
+  useEffect(() => {
+    return onSiteLogoUpdated((nextUrl) => {
+      setLogoUrl(nextUrl);
+      setLogoFailed(false);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!logoUrl || logoFailed) return;
+    let link = document.querySelector("link[rel~='icon']") as HTMLLinkElement | null;
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    link.href = logoUrl;
+  }, [logoUrl, logoFailed]);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `px-3 py-2 rounded-lg text-sm font-semibold transition ${
@@ -19,9 +40,18 @@ export function MainLayout() {
       <header className="sticky top-0 z-40 border-b border-white/10 bg-pitch-900/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-red to-rose-700 shadow-lg">
-              <Trophy className="h-5 w-5 text-white" />
-            </div>
+            {logoUrl && !logoFailed ? (
+              <img
+                src={logoUrl}
+                alt="GOL VE BILGI"
+                onError={() => setLogoFailed(true)}
+                className="h-9 w-9 rounded-xl object-contain bg-pitch-950/60 p-0.5 shadow-lg"
+              />
+            ) : (
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-red to-rose-700 shadow-lg">
+                <Trophy className="h-5 w-5 text-white" />
+              </div>
+            )}
             <div className="leading-tight">
               <span className="font-display text-lg font-extrabold tracking-tight text-white">
                 GOL VE <span className="text-neon">BILGI</span>

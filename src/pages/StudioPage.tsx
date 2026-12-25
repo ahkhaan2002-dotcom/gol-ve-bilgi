@@ -57,6 +57,7 @@ import {
 import { ChannelSupportSettingsPanel } from '@/features/studio/ChannelSupportSettingsPanel';
 import { BilingualLabel } from '@/features/studio/BilingualLabel';
 import { DEFAULT_VISUAL_CONFIG, VisualQuestionDesigner } from '@/features/studio/VisualQuestionDesigner';
+import { getSiteLogoUrl, resetSiteLogo, uploadSiteLogo } from '@/services/brandLogoService';
 import type { AppRole, ContentStatus, DifficultyLevel } from '@/types/database';
 
 function makeEmptyQuestion(type: StudioQuestionType = 'text'): QuizQuestionDraft {
@@ -163,6 +164,8 @@ export function StudioPage() {
   // Review Comment Modal
   const [reviewModal, setReviewModal] = useState<{ entityId: string; toStatus: ContentStatus; title: string } | null>(null);
   const [reviewComment, setReviewComment] = useState('');
+  const [brandLogoPreview, setBrandLogoPreview] = useState<string | null>(() => getSiteLogoUrl());
+  const [brandLogoBusy, setBrandLogoBusy] = useState(false);
 
   // Visual Quiz Builder State
   const [internalTitleFa, setInternalTitleFa] = useState('');
@@ -1094,6 +1097,75 @@ export function StudioPage() {
                 />
               </label>
 
+
+              <div className="rounded-2xl border border-brand-gold/30 bg-pitch-950 p-4 space-y-3">
+                <BilingualLabel
+                  tech="Site Brand Logo (Header & Browser Tab Icon)"
+                  fa="لوگوی اختصاصی سایت (جایگزین آیکون جام بالای صفحه و تب مرورگر)"
+                />
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-pitch-900 p-1">
+                    {brandLogoPreview ? (
+                      <img
+                        src={brandLogoPreview}
+                        alt="Site Logo"
+                        onError={() => setBrandLogoPreview(null)}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <span className="text-2xl">🏆</span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-neon px-4 py-2 text-xs font-black text-pitch-950 hover:bg-neon-glow">
+                      {brandLogoBusy ? 'در حال آپلود...' : 'آپلود لوگوی جدید (PNG / JPG / SVG)'}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                        className="hidden"
+                        disabled={brandLogoBusy}
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          e.target.value = '';
+                          if (!f) return;
+                          setBrandLogoBusy(true);
+                          try {
+                            const url = await uploadSiteLogo(f);
+                            setBrandLogoPreview(url);
+                            notify('ok', 'لوگوی جدید سایت با موفقیت ذخیره و در هدر سایت فعال شد!');
+                          } catch (err: any) {
+                            notify('err', err?.message || 'خطا در آپلود لوگو');
+                          } finally {
+                            setBrandLogoBusy(false);
+                          }
+                        }}
+                      />
+                    </label>
+                    {brandLogoPreview && (
+                      <button
+                        type="button"
+                        disabled={brandLogoBusy}
+                        onClick={async () => {
+                          setBrandLogoBusy(true);
+                          try {
+                            await resetSiteLogo();
+                            setBrandLogoPreview(null);
+                            notify('ok', 'لوگو به آیکون جام پیش‌فرض بازگردانده شد.');
+                          } catch (err: any) {
+                            notify('err', err?.message || 'خطا در حذف لوگو');
+                          } finally {
+                            setBrandLogoBusy(false);
+                          }
+                        }}
+                        className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs font-bold text-rose-200"
+                      >
+                        بازگشت به آیکون جام پیش‌فرض
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               <button
                 type="button"
                 onClick={() =>
@@ -1218,4 +1290,3 @@ export function StudioPage() {
     </div>
   );
 }
-

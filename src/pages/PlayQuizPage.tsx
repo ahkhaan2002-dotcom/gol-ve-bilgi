@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { verifyLevelUnlockedServer } from '@/services/gameMapService';
 import { finishGameSession, startGameSession, submitGameAnswer } from '@/services/gameService';
 import type { QuestionVisualConfig } from '@/features/studio/VisualQuestionDesigner';
+import { CanvasStageRenderer } from '@/features/studio/CanvasQuestionEditor';
 
 interface PlayableQuestionTr {
   id: string;
@@ -314,6 +315,16 @@ export function PlayQuizPage() {
           </span>
           <span className="text-neon">Puan: {totalScore}</span>
         </div>
+
+        {currentQ.layout_config.canvasEnabled && (currentQ.layout_config.canvasElements?.length ?? 0) > 0 && (
+          <div className="mb-5">
+            <CanvasStageRenderer
+              elements={currentQ.layout_config.canvasElements ?? []}
+              background={currentQ.layout_config.canvasBackground || 'navy_stadium'}
+              backgroundImageUrl={currentQ.layout_config.backgroundUrl || ''}
+            />
+          </div>
+        )}
 
         <h2 className="font-display text-xl font-black text-white sm:text-2xl">
           {currentQ.prompt_tr}

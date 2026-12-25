@@ -101,31 +101,32 @@ export function ChannelSupportPage() {
       <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         {/* Hero Card */}
         <section className="overflow-hidden rounded-3xl border border-brand-gold/30 bg-gradient-to-br from-pitch-900 via-pitch-800 to-pitch-950 shadow-2xl">
-          {/* Cover Banner */}
-          <div className="relative h-48 w-full overflow-hidden sm:h-64">
+          {/* Full Uncropped Cover Banner */}
+          <div className="w-full overflow-hidden border-b border-white/10 bg-pitch-950">
             <img
               src={settings.cover_image_url || '/assets/gol_ve_bilgi_banner.jpg'}
               alt="GOL VE BILGI — Kanalımıza Destek Ol"
-              className="h-full w-full object-cover object-center transition duration-700 hover:scale-105"
+              className="block w-full h-auto max-h-[380px] object-contain mx-auto"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-pitch-950 via-pitch-950/55 to-transparent" />
-            <div className="absolute bottom-4 left-6 right-6 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <span className="inline-flex items-center gap-2 rounded-full border border-brand-gold/50 bg-pitch-950/80 px-3.5 py-1 text-xs font-extrabold tracking-widest text-brand-gold backdrop-blur">
-                  <Trophy className="h-3.5 w-3.5" />
-                  ÜCRETSİZ & GÖNÜLLÜ DESTEK
-                </span>
-                <h1 className="mt-3 font-display text-3xl font-black tracking-tight text-white sm:text-5xl">
-                  {settings.title_tr}
-                </h1>
-              </div>
-              <img
-                src="/assets/mascot_heart.png"
-                alt="GOL VE BILGI Maskotu"
-                className="hidden h-28 w-28 animate-bounce object-contain drop-shadow-2xl sm:block"
-                style={{ animationDuration: '3.2s' }}
-              />
+          </div>
+
+          {/* Clean Title Strip Below Banner (Zero Overlap) */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-pitch-950/70 px-6 py-5 sm:px-10">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-brand-gold/50 bg-pitch-900/90 px-3.5 py-1 text-xs font-extrabold tracking-widest text-brand-gold">
+                <Trophy className="h-3.5 w-3.5" />
+                ÜCRETSİZ & GÖNÜLLÜ DESTEK
+              </span>
+              <h1 className="mt-3 font-display text-2xl font-black tracking-tight text-white sm:text-4xl">
+                {settings.title_tr}
+              </h1>
             </div>
+            <img
+              src="/assets/mascot_heart.png"
+              alt="GOL VE BILGI Maskotu"
+              className="hidden h-24 w-24 animate-bounce object-contain drop-shadow-2xl sm:block"
+              style={{ animationDuration: '3.2s' }}
+            />
           </div>
 
           <div className="p-6 sm:p-10">
