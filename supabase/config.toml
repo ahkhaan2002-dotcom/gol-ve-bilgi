@@ -1,0 +1,20 @@
+project_id = "gol-ve-bilgi"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["https://localhost:5173"]
+enable_signup = true
+
+[storage]
+enabled = true
+file_size_limit = "5MiB"
