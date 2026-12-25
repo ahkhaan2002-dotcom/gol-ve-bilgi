@@ -1218,6 +1218,4 @@ export function StudioPage() {
     </div>
   );
 }
-EOF
 
-echo "StudioPage.tsx created."
