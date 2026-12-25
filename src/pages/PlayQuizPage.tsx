@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Clock, Lock, Star, Trophy, XCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { verifyLevelUnlockedServer } from '@/services/gameMapService';
-import { finishGameSession, startGameSession, submitAnswer } from '@/services/gameService';
+import { finishGameSession, startGameSession, submitGameAnswer } from '@/services/gameService';
 import type { QuestionVisualConfig } from '@/features/studio/VisualQuestionDesigner';
 
 interface PlayableQuestionTr {
@@ -71,7 +71,7 @@ export function PlayQuizPage() {
 
           const qIds = (lq ?? []).map((r: any) => r.question_id);
           await loadQuestionsTr(qIds, active);
-          const sess = await startGameSession({ mode: 'public_level', levelId, isOfficial: true });
+          const sess = await startGameSession({ mode: 'public_level', targetId: levelId, attemptType: 'official', locale: 'tr' });
           if (active && sess?.id) setSessionId(sess.id);
         } else if (slug) {
           const { data: camp } = await supabase
@@ -101,7 +101,7 @@ export function PlayQuizPage() {
 
           const qIds = (cq ?? []).map((r: any) => r.question_id);
           await loadQuestionsTr(qIds, active);
-          const sess = await startGameSession({ mode: 'video_campaign', campaignId: camp.id, isOfficial: true });
+          const sess = await startGameSession({ mode: 'video_campaign', targetId: camp.id, attemptType: 'official', locale: 'tr' });
           if (active && sess?.id) setSessionId(sess.id);
         }
       } catch (e: any) {
@@ -192,12 +192,11 @@ export function PlayQuizPage() {
 
     if (sessionId) {
       try {
-        const res = await submitAnswer({
+        const res = await submitGameAnswer({
           sessionId,
           questionId: currentQ.id,
-          selectedOptionId: optionId ?? undefined,
-          submittedText: textVal,
-          responseTimeMs: responseMs,
+          selectedOptionId: optionId ?? null,
+          submittedText: textVal ?? null,
         });
         isCorrect = Boolean(res?.is_correct);
         pts = Number(res?.points_awarded || 0);

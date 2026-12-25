@@ -72,6 +72,6 @@ export const tr = {
     contact: 'İletişim',
     about: 'Hakkımızda',
   },
-} as const;
+};
 
 export type TranslationSchema = typeof tr;

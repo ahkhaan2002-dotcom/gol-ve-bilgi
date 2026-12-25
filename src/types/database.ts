@@ -4,6 +4,7 @@ export type ContentStatus =
   | 'draft'
   | 'in_review'
   | 'changes_requested'
+  | 'rejected'
   | 'approved'
   | 'published'
   | 'archived';
